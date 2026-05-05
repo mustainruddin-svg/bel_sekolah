@@ -1,0 +1,6 @@
+{
+  "name": "Bel Sekolah Pro",
+  "description": "Sistem bel sekolah otomatis dan jadwal sholat dengan notifikasi suara dan countdown.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
