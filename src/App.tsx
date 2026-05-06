@@ -135,14 +135,37 @@ export default function App() {
   };
 
   const ringBell = (vol: number) => {
-    playBeep(880, 0.8, vol);
-    setTimeout(() => playBeep(660, 0.6, vol), 300);
+    // School bell from a reliable GitHub repo via JSDelivr
+    const url = 'https://cdn.jsdelivr.net/gh/Anis-Muzakki/bell-sekolah/Audio/suara_bel_sekolah_otomatis_MP3_1.mp3';
+    if (audioRef.current) {
+      audioRef.current.src = url;
+      audioRef.current.volume = vol / 100;
+      audioRef.current.load();
+      audioRef.current.play().catch((err) => {
+        console.error('Bell playback error:', err);
+        playBeep(880, 1.2, vol);
+      });
+    } else {
+      playBeep(880, 1.2, vol);
+    }
   };
 
   const ringSholat = (vol: number) => {
-    [0, 350, 700, 1050].forEach((d, i) => {
-      setTimeout(() => playBeep(528 + i * 50, 0.5, vol), d);
-    });
+    const url = 'https://www.islamcan.com/audio/adhan/azan2.mp3';
+    if (audioRef.current) {
+      audioRef.current.src = url;
+      audioRef.current.volume = vol / 100;
+      audioRef.current.load();
+      audioRef.current.play().catch(() => {
+        [0, 350, 700, 1050].forEach((d, i) => {
+          setTimeout(() => playBeep(528 + i * 50, 0.5, vol), d);
+        });
+      });
+    } else {
+      [0, 350, 700, 1050].forEach((d, i) => {
+        setTimeout(() => playBeep(528 + i * 50, 0.5, vol), d);
+      });
+    }
   };
 
   const ringCountdown = (vol: number) => {
@@ -151,17 +174,23 @@ export default function App() {
 
   const handleSound = (s: Schedule) => {
     const vol = s.type === 'sholat' ? config.volSholat : config.volBel;
-    if (s.soundUrl && audioRef.current) {
-      audioRef.current.src = s.soundUrl;
+    
+    // Default URLs for "Real" sounds
+    const DEFAULT_SHOLAT_URL = 'https://www.islamcan.com/audio/adhan/azan2.mp3';
+    const DEFAULT_BELL_URL = 'https://cdn.jsdelivr.net/gh/Anis-Muzakki/bell-sekolah/Audio/suara_bel_sekolah_otomatis_MP3_1.mp3';
+
+    const finalUrl = s.soundUrl || (s.type === 'sholat' ? DEFAULT_SHOLAT_URL : DEFAULT_BELL_URL);
+
+    if (audioRef.current) {
+      audioRef.current.src = finalUrl;
       audioRef.current.volume = vol / 100;
-      audioRef.current.play().catch(() => {
-        // Fallback to beep if blocked by browser
+      audioRef.current.load();
+      audioRef.current.play().catch((err) => {
+        console.error('Playback error:', err);
+        // Fallback to beep only if sound fails completely
         if (s.type === 'sholat') ringSholat(vol);
         else ringBell(vol);
       });
-    } else {
-      if (s.type === 'sholat') ringSholat(vol);
-      else ringBell(vol);
     }
   };
 
@@ -643,6 +672,26 @@ export default function App() {
 
               {activeTab === 'pengaturan' && (
                 <div className="space-y-6">
+                  <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 px-1">Test Audio Sistem</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <button 
+                        onClick={() => ringBell(config.volBel)}
+                        className="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-blue-50 hover:border-blue-200 group transition-all"
+                      >
+                        <Bell className="w-6 h-6 text-slate-400 group-hover:text-blue-600 mb-2" />
+                        <span className="text-[10px] font-bold text-slate-500 uppercase">Test Bel</span>
+                      </button>
+                      <button 
+                        onClick={() => ringSholat(config.volSholat)}
+                        className="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-indigo-50 hover:border-indigo-200 group transition-all"
+                      >
+                        <Moon className="w-6 h-6 text-slate-400 group-hover:text-indigo-600 mb-2" />
+                        <span className="text-[10px] font-bold text-slate-500 uppercase">Test Adzan</span>
+                      </button>
+                    </div>
+                  </section>
+
                   <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                     <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Device Monitoring</h3>
                     <div className="space-y-5">
